@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Feliz Aniversário — Sabrina 💖</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+
+  :root{
+    --bg-1: #060307;
+    --bg-2: #180716;
+    --card: #0f0f10;
+    --pink: #ff4da6;
+    --accent: #ff0040;
+    --gold: #ffd700;
+    --silver: #cfcfcf;
+    --glass: rgba(255,255,255,0.04);
+    --transition: all 0.3s ease;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:'Poppins',system-ui,Arial,sans-serif;background:linear-gradient(135deg,var(--bg-1),var(--bg-2));color:var(--silver);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.7}
+  a{color:inherit}
+
+  /* LOADING SCREEN */
+  #loading {
+    position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;
+    background:linear-gradient(180deg, rgba(10,10,10,0.98), rgba(12,6,8,0.98));z-index:999999;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .loader-heart{
+    width:130px;height:130px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 30% 30%, rgba(255,77,166,0.18), rgba(255,0,64,0.06));
+    box-shadow:0 6px 30px rgba(255,0,64,0.12), inset 0 -6px 18px rgba(0,0,0,0.5);
+    border:2px solid rgba(255,77,166,0.12);
+    transform:scale(0.98);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0% { transform: scale(0.98); }
+    50% { transform: scale(1.02); }
+    100% { transform: scale(0.98); }
+  }
+  .loader-heart .heart-emoji{font-size:48px;filter:drop-shadow(0 0 14px rgba(255,77,166,0.9))}
+  .loader-percent{font-size:18px;color:var(--silver);opacity:0.95}
+  .loader-sub{font-size:13px;color:rgba(255,255,255,0.6)}
+
+  /* BACKGROUND VIDEO */
+  #bgVideo {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 0;
+    filter: brightness(0.45) saturate(1.05);
+  }
+  #bgOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(6,6,6,0.25), rgba(12,6,8,0.55));
+    z-index: 1;
+  }
+
+  /* PARTICLE BACKGROUND */
+  #particles-js {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+  }
+
+  /* MAIN LAYOUT */
+  .wrap{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:28px}
+  header{display:flex;flex-direction:column;align-items:center;gap:18px;margin-top:20px}
+  /* Title with shimmer */
+  .title-line{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}
+  .title {
+    font-size:3.8rem;font-weight:800;line-height:1.1;color:transparent;background:linear-gradient(90deg,var(--pink),var(--gold),var(--accent));
+    -webkit-background-clip:text;background-clip:text;position:relative;
+  }
+  .title::after{
+    content:"";position:absolute;left:-35%;top:0;width:170%;height:100%;transform:skewX(-22deg) translateX(-100%);
+    background:linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,0.18), rgba(255,255,255,0));
+    mix-blend-mode:screen;animation:shine 3s linear infinite;
+  }
+  @keyframes shine{0%{transform:skewX(-22deg) translateX(-100%)}100%{transform:skewX(-22deg) translateX(200%)}}
+
+  /* Sabrina neon */
+  .sabrina {
+    font-size:3.8rem;font-weight:900;color:var(--pink);margin-left:6px;text-shadow:0 0 8px rgba(255,77,166,0.8),0 0 26px rgba(255,0,64,0.5);
+    animation:neonPulse 1.8s ease-in-out infinite alternate;
+  }
+  @keyframes neonPulse{from{filter:drop-shadow(0 0 8px rgba(255,77,166,0.6))}to{filter:drop-shadow(0 0 30px rgba(255,0,64,0.95))}}
+
+  .subtitle{font-size:1.05rem;color:rgba(255,255,255,0.85);opacity:0.95;text-align:center;line-height:1.6}
+
+  /* CARD */
+  .card{margin-top:28px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:28px;border-radius:16px;backdrop-filter:blur(8px);border:1px solid rgba(255,77,166,0.06);box-shadow:0 14px 50px rgba(0,0,0,0.6);transition:var(--transition)}
+  .card:hover {box-shadow:0 14px 50px rgba(255,77,166,0.15);}
+  .card h2{font-size:2rem;color:#fff;margin-bottom:16px;line-height:1.3}
+  .card p{color:var(--silver);line-height:1.8;font-size:1.02rem;margin-bottom:12px}
+
+  /* typing */
+  #typing{min-height:70px;font-size:1.05rem;color:var(--silver);margin-bottom:16px;border-right:2px solid var(--pink);animation: blink 1s infinite;display:inline-block;line-height:1.7}
+  @keyframes blink {
+    0%, 100% { border-color: transparent; }
+    50% { border-color: var(--pink); }
+  }
+
+  /* controls */
+  .controls{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:20px}
+  .btn{
+    background:linear-gradient(45deg,var(--pink),var(--accent));border:none;color:white;padding:14px 22px;border-radius:999px;font-weight:700;cursor:pointer;box-shadow:0 8px 28px rgba(255,0,64,0.18);transition:var(--transition);line-height:1.4;
+  }
+  .btn:hover{transform:translateY(-4px);box-shadow:0 12px 32px rgba(255,0,64,0.3)}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
+  .frame{position:relative;border-radius:14px;overflow:hidden;padding:8px;background:linear-gradient(180deg,#0b0b0b,#111);border:1px solid rgba(255,77,166,0.08);transition:var(--transition)}
+  .frame:hover {transform: translateY(-5px);}
+  .frame img{width:100%;height:240px;object-fit:cover;border-radius:10px;display:block;transition:var(--transition)}
+  .frame:hover img{transform:scale(1.03);box-shadow:0 20px 60px rgba(255,77,166,0.15)}
+  .frame:after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:0 0 40px rgba(255,77,166,0.06);pointer-events:none}
+
+  /* petal */
+  .petal{position:fixed;z-index:15;pointer-events:none;font-size:20px;opacity:0.95;filter:drop-shadow(0 3px 6px rgba(0,0,0,0.45))}
+
+  /* surprise text */
+  #surpriseBox{min-height:56px;text-align:center;margin-top:20px;font-size:1.4rem;color:var(--pink);transition:var(--transition);line-height:1.5}
+
+  /* secret small button */
+  .secret{position:fixed;right:16px;bottom:16px;z-index:50;background:rgba(255,255,255,0.02);border:1px dashed rgba(255,77,166,0.12);width:56px;height:56px;border-radius:12px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:var(--transition)}
+  .secret:hover {background:rgba(255,77,166,0.08);}
+  .secret small{font-size:12px;display:block;color:var(--silver);opacity:0.85}
+
+  /* final overlay */
+  #finalOverlay{position:fixed;inset:0;background:rgba(0,0,0,0.94);z-index:99999;display:none;align-items:center;justify-content:center;flex-direction:column;gap:22px}
+  #finalOverlay h1{font-size:7rem;color:var(--pink);text-shadow:0 0 60px rgba(255,77,166,0.95),0 0 120px rgba(255,0,64,0.75);margin:0;animation: finalPulse 2s infinite;line-height:1.1}
+  @keyframes finalPulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+  }
+  #finalOverlay p{color:var(--silver);font-size:1.3rem;line-height:1.6}
+
+  /* footer */
+  footer{margin-top:32px;text-align:center;color:var(--silver);font-size:0.95rem;padding-bottom:30px;line-height:1.6}
+
+  /* Love Messages */
+  .love-message {position:fixed;z-index:20;font-size:1.2rem;color:var(--pink);text-shadow:0 0 10px rgba(255,77,166,0.8);pointer-events:none;opacity:0;animation: floatUp 8s ease-in forwards}
+  @keyframes floatUp {
+    0% {transform:translateY(100vh) rotate(0deg);opacity:1}
+    100% {transform:translateY(-100px) rotate(10deg);opacity:0}
+  }
+
+  /* Relationship Counter */
+  .relationship-counter {
+    margin-top: 20px;
+    text-align: center;
+    padding: 18px;
+    background: rgba(255,77,166,0.05);
+    border-radius: 12px;
+    border: 1px solid rgba(255,77,166,0.1);
+    line-height: 1.6;
+  }
+  .counter-text {
+    font-size: 1.1rem;
+    color: var(--pink);
+    margin-bottom: 8px;
+  }
+  .counter-time {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1.3;
+  }
+
+  /* responsive */
+  @media (max-width:1000px){.title{font-size:2.6rem}.sabrina{font-size:2.6rem}.gallery{grid-template-columns:repeat(2,1fr)}#finalOverlay h1{font-size:4.2rem}}
+  @media (max-width:600px){.gallery{grid-template-columns:repeat(1,1fr)}.title{font-size:2rem}.sabrina{font-size:2rem} #finalOverlay h1{font-size:3.2rem}.controls{flex-direction:column;align-items:center}.btn{width:100%;max-width:250px}}
+</style>
+</head>
+<body>
+
+<!-- LOADING -->
+<div id="loading" aria-hidden="false">
+  <div class="loader-heart" role="img" aria-label="coração">
+    <div class="heart-emoji">❤️</div>
+  </div>
+  <div class="loader-percent" id="loaderPercent">Carregando — 0%</div>
+  <div class="loader-sub">Preparando uma surpresa especial para você... ✨</div>
+</div>
+
+<!-- PARTICLE BACKGROUND -->
+<div id="particles-js"></div>
+
+<!-- BACKGROUND VIDEO -->
+<video id="bgVideo" autoplay muted loop playsinline>
+  <source src="video.mp4" type="video/mp4">
+  <source src="video.webm" type="video/webm">
+  Seu navegador não suporta vídeos HTML5.
+</video>
+<div id="bgOverlay"></div>
+
+<!-- background music (place musica.mp3 in same folder) -->
+<audio id="bgMusic" loop preload="auto">
+  <source src="musica.mp3" type="audio/mpeg">
+  Seu navegador não suporta áudio embutido.
+</audio>
+
+<!-- MAIN -->
+<div class="wrap" id="mainWrap" style="opacity:0;transform:translateY(6px);transition:opacity .6s ease, transform .6s ease;">
+  <header>
+    <div class="title-line">
+      <div class="title">Feliz Aniversário,</div>
+      <div class="sabrina" id="nameDisplay" aria-hidden="true">Sabrina</div>
+    </div>
+    <div class="subtitle">Hoje eu celebro você — meu amor, minha luz ✨</div>
+    
+    <!-- Relationship Counter -->
+    <div class="relationship-counter">
+      <div class="counter-text">Nossa jornada juntos:</div>
+      <div class="counter-time" id="relationshipTime">Carregando...</div>
+    </div>
+  </header>
+
+  <main class="card" role="main" aria-labelledby="cardTitle">
+    <h2 id="cardTitle">Para minha amada aniversariante</h2>
+
+    <!-- typing text -->
+    <div id="typing" aria-live="polite"></div>
+
+    <p class="love-text">
+      <strong id="inlineName">Sabrina</strong>, cada dia ao seu lado é um presente. Preparei isso com todo meu carinho.
+    </p>
+
+    <div class="controls" role="group" aria-label="Controles">
+      <button class="btn" id="playBtn">⏸️ Pausar música</button>
+      <button class="btn" id="surpriseBtn">💖 Surpresa Romântica</button>
+      <button class="btn" id="downloadBtn">💌 Carta de Amor (PDF)</button>
+      <button class="btn" id="secretControlBtn">🔒 Nosso Segredo</button>
+      <button class="btn" id="themeToggleBtn">🌙 Alternar Tema</button>
+    </div>
+
+    <div id="surpriseBox" aria-live="polite"></div>
+  </main>
+
+  <section class="gallery" aria-label="Galeria de fotos">
+    <div class="frame"><img src="img/1.jpeg" alt="Foto 1" onerror="this.style.display='none'; this.parentNode.innerHTML='💖<br><small>Nosso amor</small>'"></div>
+    <div class="frame"><img src="img/2.jpeg" alt="Foto 2" onerror="this.style.display='none'; this.parentNode.innerHTML='💕<br><small>Momentos especiais</small>'"></div>
+    <div class="frame"><img src="img/3.jpeg" alt="Foto 3" onerror="this.style.display='none'; this.parentNode.innerHTML='🌹<br><small>Sua beleza</small>'"></div>
+    <div class="frame"><img src="img/4.jpeg" alt="Foto 4" onerror="this.style.display='none'; this.parentNode.innerHTML='✨<br><small>Sua luz</small>'"></div>
+    <div class="frame"><img src="img/5.jpeg" alt="Foto 5" onerror="this.style.display='none'; this.parentNode.innerHTML='💞<br><small>Nosso romance</small>'"></div>
+    <div class="frame"><img src="img/6.jpeg" alt="Foto 6" onerror="this.style.display='none'; this.parentNode.innerHTML='🥰<br><small>Felicidade</small>'"></div>
+  </section>
+
+  <footer>
+    Criado com todo o <span style="color:var(--pink)">❤️</span> — para <strong id="footerName">Sabrina</strong>, a mulher da minha vida
+  </footer>
+</div>
+
+<!-- secret button -->
+<div class="secret" id="secretBtn" title="Clique 3x">
+  <small>Nosso Segredo</small>
+</div>
+
+<!-- final overlay -->
+<div id="finalOverlay" role="dialog" aria-modal="true">
+  <h1>EU TE AMO</h1>
+  <p id="finalSub">Feliz Aniversário, minha princesa 💖</p>
+  <p>Você é a razão do meu sorriso todos os dias</p>
+</div>
+
+<!-- JS -->
+<script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // --- CONFIGURAÇÃO ---
+  const GIRL_NAME = "Sabrina";
+  const MUSIC_FILE = "musica.mp3";
+  const VIDEO_FILE = "video.mp4";
+  
+  // Data CORRIGIDA: 27 de janeiro de 2024
+  const RELATIONSHIP_START = new Date('2024-01-27T00:00:00-04:00');
+
+  // Elements
+  const loading = document.getElementById('loading');
+  const loaderPercent = document.getElementById('loaderPercent');
+  const mainWrap = document.getElementById('mainWrap');
+  const nameDisplay = document.getElementById('nameDisplay');
+  const inlineName = document.getElementById('inlineName');
+  const footerName = document.getElementById('footerName');
+  const typingEl = document.getElementById('typing');
+  const playBtn = document.getElementById('playBtn');
+  const surpriseBtn = document.getElementById('surpriseBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const secretControlBtn = document.getElementById('secretControlBtn');
+  const secretBtn = document.getElementById('secretBtn');
+  const bgMusic = document.getElementById('bgMusic');
+  const bgVideo = document.getElementById('bgVideo');
+  const surpriseBox = document.getElementById('surpriseBox');
+  const finalOverlay = document.getElementById('finalOverlay');
+  const themeToggleBtn = document.getElementById('themeToggleBtn');
+  const relationshipTime = document.getElementById('relationshipTime');
+
+  // Set names in all places
+  [nameDisplay, inlineName, footerName].forEach(el => { 
+    if(el) el.textContent = GIRL_NAME; 
+  });
+
+  // Inicializar partículas de fundo
+  if(typeof particlesJS !== 'undefined') {
+    particlesJS('particles-js', {
+      particles: {
+        number: { value: 80, density: { enable: true, value_area: 800 } },
+        color: { value: "#ff4da6" },
+        shape: { type: "circle" },
+        opacity: { value: 0.5, random: true },
+        size: { value: 3, random: true },
+        line_linked: {
+          enable: true,
+          distance: 150,
+          color: "#ff4da6",
+          opacity: 0.4,
+          width: 1
+        },
+        move: {
+          enable: true,
+          speed: 2,
+          direction: "none",
+          random: true,
+          straight: false,
+          out_mode: "out",
+          bounce: false
+        }
+      },
+      interactivity: {
+        detect_on: "canvas",
+        events: {
+          onhover: { enable: true, mode: "repulse" },
+          onclick: { enable: true, mode: "push" },
+          resize: true
+        }
+      },
+      retina_detect: true
+    });
+  }
+
+  // Calcular tempo de relacionamento em tempo real
+  function updateRelationshipTime() {
+    const now = new Date();
+    const start = new Date(RELATIONSHIP_START);
+    
+    let years = now.getFullYear() - start.getFullYear();
+    let months = now.getMonth() - start.getMonth();
+    let days = now.getDate() - start.getDate();
+    let hours = now.getHours() - start.getHours();
+    let minutes = now.getMinutes() - start.getMinutes();
+    let seconds = now.getSeconds() - start.getSeconds();
+
+    // Ajustar valores negativos
+    if (seconds < 0) {
+      seconds += 60;
+      minutes--;
+    }
+    if (minutes < 0) {
+      minutes += 60;
+      hours--;
+    }
+    if (hours < 0) {
+      hours += 24;
+      days--;
+    }
+    if (days < 0) {
+      const lastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+      days += lastMonth.getDate();
+      months--;
+    }
+    if (months < 0) {
+      months += 12;
+      years--;
+    }
+
+    const timeText = `${years} ano${years !== 1 ? 's' : ''}, ${months} mes${months !== 1 ? 'es' : ''}, ${days} dia${days !== 1 ? 's' : ''}, ${hours} hora${hours !== 1 ? 's' : ''}, ${minutes} minuto${minutes !== 1 ? 's' : ''} e ${seconds} segundo${seconds !== 1 ? 's' : ''}`;
+    
+    if(relationshipTime) relationshipTime.textContent = timeText;
+  }
+
+  // Atualizar o contador a cada segundo
+  setInterval(updateRelationshipTime, 1000);
+  updateRelationshipTime();
+
+  // Verificar arquivos de mídia
+  function checkMediaFiles() {
+    // Verificar música
+    if(MUSIC_FILE) {
+      fetch(MUSIC_FILE).catch(() => {
+        console.warn("Arquivo de música não encontrado");
+      });
+    }
+
+    // Verificar vídeo
+    if(VIDEO_FILE) {
+      fetch(VIDEO_FILE).catch(() => {
+        console.warn("Arquivo de vídeo não encontrado");
+      });
+    }
+  }
+
+  // Alternar tema
+  let isDarkMode = true;
+  function toggleTheme() {
+    isDarkMode = !isDarkMode;
+    
+    if (isDarkMode) {
+      document.documentElement.style.setProperty('--bg-1', '#060307');
+      document.documentElement.style.setProperty('--bg-2', '#180716');
+      document.documentElement.style.setProperty('--card', '#0f0f10');
+      document.documentElement.style.setProperty('--silver', '#cfcfcf');
+      if(themeToggleBtn) themeToggleBtn.textContent = '🌙 Alternar Tema';
+    } else {
+      document.documentElement.style.setProperty('--bg-1', '#f9f0ff');
+      document.documentElement.style.setProperty('--bg-2', '#ffe6f2');
+      document.documentElement.style.setProperty('--card', '#ffffff');
+      document.documentElement.style.setProperty('--silver', '#333333');
+      if(themeToggleBtn) themeToggleBtn.textContent = '☀️ Alternar Tema';
+    }
+  }
+
+  // SEQUÊNCIA DE CARREGAMENTO
+  let pct = 0;
+  const increment = () => {
+    pct++;
+    if(pct > 100) pct = 100;
+    if(loaderPercent) loaderPercent.textContent = `Carregando — ${pct}%`;
+    
+    const heart = document.querySelector('.loader-heart');
+    if(heart) heart.style.transform = `scale(${0.96 + Math.sin(pct/5)/60})`;
+    
+    if(pct < 100){
+      const delay = 20 + Math.floor(Math.random()*25) - Math.floor(pct/6);
+      setTimeout(increment, Math.max(8, delay));
+    } else {
+      setTimeout(() => {
+        if(loading) {
+          loading.style.transition = 'opacity .6s ease, transform .6s ease';
+          loading.style.opacity = 0;
+          loading.style.transform = 'scale(.98)';
+          setTimeout(() => {
+            if(loading) loading.style.display = 'none';
+          }, 700);
+        }
+        
+        if(mainWrap) {
+          mainWrap.style.opacity = 1;
+          mainWrap.style.transform = 'translateY(0)';
+        }
+        
+        checkMediaFiles();
+        
+        // Tocar música automaticamente
+        if(bgMusic) {
+          bgMusic.volume = 0.55;
+          const playPromise = bgMusic.play();
+          
+          if (playPromise !== undefined) {
+            playPromise.then(() => {
+              musicPlaying = true;
+              if(playBtn) playBtn.textContent = "⏸️ Pausar música";
+            }).catch(error => {
+              playBtn.textContent = "▶️ Tocar música";
+              musicPlaying = false;
+            });
+          }
+        }
+      }, 250);
+    }
+  };
+  
+  setTimeout(increment, 300);
+
+  // EFEITO DE DIGITAÇÃO
+  const typingText = `${GIRL_NAME}, meu amor... Hoje eu quis preparar algo especial só para você. Cada sorriso seu ilumina meu mundo. Você é a mulher mais incrível que eu já conheci e sou grato por cada momento ao seu lado. Feliz aniversário, meu tudo.`;
+  
+  function typeEffect(el, text, speed=28){
+    if(!el) return;
+    el.textContent = "";
+    let i = 0;
+    (function step(){
+      if(i <= text.length){
+        el.textContent = text.slice(0,i);
+        i++;
+        setTimeout(step, speed + Math.random()*18);
+      }
+    })();
+  }
+  
+  setTimeout(() => {
+    if(typingEl) typeEffect(typingEl, typingText, 26);
+  }, 1200);
+
+  // CONTROLE DE MÚSICA
+  let musicPlaying = false;
+  function toggleMusic(){
+    if(!bgMusic) return;
+    
+    if(!bgMusic.paused && bgMusic.currentTime > 0) {
+      bgMusic.pause();
+      musicPlaying = false;
+      if(playBtn) playBtn.textContent = "▶️ Tocar música";
+    } else {
+      bgMusic.play().then(() => {
+        musicPlaying = true;
+        if(playBtn) playBtn.textContent = "⏸️ Pausar música";
+      }).catch(() => {
+        alert("O navegador bloqueou autoplay. Clique no botão 'Tocar música' novamente para permitir o som.");
+      });
+    }
+  }
+  
+  if(playBtn) playBtn.addEventListener('click', toggleMusic);
+
+  // SURPRESA ROMÂNTICA
+  const messages = [
+    "Te amo mais que tudo, minha princesa 💖",
+    "Você é o amor da minha vida 💕",
+    "Cada momento contigo é especial 💘",
+    "Seu sorriso ilumina meus dias ❤️",
+    "Feliz aniversário, mulher da minha vida 💞",
+    "Você é minha estrela guia 🌟",
+    "Meu coração bate só por você 🥰",
+    "Nossa história é meu conto de fadas 📖",
+    "Você é a realização dos meus sonhos 🌈",
+    "Amo cada detalhe seu 💫"
+  ];
+  
+  let surpriseInterval = null;
+  function startSurprise(){
+    let idx = 0;
+    if(surpriseBox) surpriseBox.textContent = messages[idx];
+    if(surpriseInterval) clearInterval(surpriseInterval);
+    
+    surpriseInterval = setInterval(() => {
+      idx = (idx + 1) % messages.length;
+      if(surpriseBox) surpriseBox.textContent = messages[idx];
+    }, 1800);
+
+    createHearts(25);
+    startPetalRain(100, 10000);
+    startFireworks(2600, 8000);
+    startLoveMessages(10);
+  }
+  
+  if(surpriseBtn) surpriseBtn.addEventListener('click', startSurprise);
+
+  // CORAÇÕES ANIMADOS
+  function createHearts(count=18){
+    const symbols = ['❤️','💖','💕','💓','💝','💘','💗','💞'];
+    for(let i=0;i<count;i++){
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.innerText = symbols[Math.floor(Math.random()*symbols.length)];
+        el.style.position = 'fixed';
+        el.style.left = (10 + Math.random()*80) + 'vw';
+        el.style.top = (50 + Math.random()*40) + 'vh';
+        el.style.fontSize = (16 + Math.random()*30) + 'px';
+        el.style.zIndex = 99999;
+        document.body.appendChild(el);
+        
+        el.animate([
+          { transform: 'translateY(0) scale(.6)', opacity:1 },
+          { transform: `translateY(-260px) scale(1.1)`, opacity:0 }
+        ], { duration: 1500 + Math.random()*700, easing: 'ease-out' });
+        
+        setTimeout(() => {
+          if(el.parentNode) el.parentNode.removeChild(el);
+        }, 2000);
+      }, i*70);
+    }
+  }
+
+  // CHUVA DE PÉTALAS
+  let petalTimer = null;
+  function spawnPetal(){
+    const p = document.createElement('div');
+    p.className = 'petal';
+    p.innerText = '🌸';
+    p.style.left = Math.random()*100 + 'vw';
+    p.style.top = '-6vh';
+    p.style.fontSize = (12 + Math.random()*26) + 'px';
+    p.style.zIndex = 9999;
+    document.body.appendChild(p);
+    
+    const drift = (Math.random()*160 - 80);
+    const rot = (Math.random()*720 - 360);
+    const dur = 4200 + Math.random()*4200;
+    
+    p.animate([
+      { transform: 'translateY(0) rotate(0deg)', opacity:1 },
+      { transform: `translateY(${80 + Math.random()*70}vh) rotate(${rot}deg) translateX(${drift}px)`, opacity:0.06 }
+    ], { duration: dur, easing: 'cubic-bezier(.2,.8,.2,1)'});
+    
+    setTimeout(() => {
+      if(p.parentNode) p.parentNode.removeChild(p);
+    }, dur + 200);
+  }
+  
+  function startPetalRain(amount=40, duration=6000){
+    for(let i=0;i<amount;i++) setTimeout(spawnPetal, i*80);
+    petalTimer = setInterval(spawnPetal, 260);
+    setTimeout(() => {
+      if(petalTimer) clearInterval(petalTimer);
+    }, duration);
+  }
+
+  // FOGOS DE ARTIFÍCIO
+  function createFirework(){
+    const colors = ['#ff1493','#ff66c4','#ff0080','#ffffff','#ffd700'];
+    const x = Math.random()*window.innerWidth;
+    const y = Math.random()*window.innerHeight*0.6;
+    
+    for(let i=0;i<18;i++){
+      const dot = document.createElement('div');
+      dot.style.position = 'fixed';
+      dot.style.left = x + 'px';
+      dot.style.top = y + 'px';
+      dot.style.width = '6px';
+      dot.style.height = '6px';
+      dot.style.borderRadius = '50%';
+      const c = colors[Math.floor(Math.random()*colors.length)];
+      dot.style.background = c;
+      dot.style.zIndex = 99998;
+      document.body.appendChild(dot);
+      
+      const angle = Math.random()*Math.PI*2;
+      const speed = 60 + Math.random()*240;
+      const dx = Math.cos(angle)*speed;
+      const dy = Math.sin(angle)*speed;
+      
+      dot.animate([
+        { transform:'translate(0,0)', opacity:1 },
+        { transform:`translate(${dx}px, ${dy}px)`, opacity:0 }
+      ], { duration: 900 + Math.random()*800, easing: 'cubic-bezier(.2,.9,.3,1)'});
+      
+      setTimeout(() => {
+        if(dot.parentNode) dot.parentNode.removeChild(dot);
+      }, 1700);
+    }
+  }
+  
+  function startFireworks(delay=1000, duration=6000){
+    setTimeout(() => {
+      const end = Date.now() + duration;
+      const t = setInterval(() => {
+        createFirework();
+        if(Date.now() > end) clearInterval(t);
+      }, 360);
+    }, delay);
+  }
+
+  // MENSAGENS DE AMOR FLUTUANTES
+  function startLoveMessages(count) {
+    const loveMessages = [
+      "Te amo!", "Minha princesa!", "Para sempre!", "Você é perfeita!", 
+      "Meu coração é seu!", "Sou feliz com você!", "Minha vida!", "Eternamente!"
+    ];
+    
+    for(let i = 0; i < count; i++) {
+      setTimeout(() => {
+        const message = document.createElement('div');
+        message.className = 'love-message';
+        message.textContent = loveMessages[Math.floor(Math.random() * loveMessages.length)];
+        message.style.left = Math.random() * 80 + 10 + 'vw';
+        message.style.fontSize = (1 + Math.random() * 0.5) + 'rem';
+        document.body.appendChild(message);
+        
+        setTimeout(() => {
+          if(message.parentNode) message.parentNode.removeChild(message);
+        }, 8000);
+      }, i * 800);
+    }
+  }
+
+  // SEGREDO
+  let clicks = 0, clickTimer = null;
+  if(secretBtn){
+    secretBtn.addEventListener('click', () => {
+      clicks++;
+      clearTimeout(clickTimer);
+      if(clicks >= 3){
+        clicks = 0;
+        openSecretModal();
+      } else {
+        clickTimer = setTimeout(() => clicks = 0, 900);
+      }
+    });
+  }
+  
+  if(secretControlBtn) secretControlBtn.addEventListener('click', openSecretModal);
+  
+  function openSecretModal(){
+    const modal = document.createElement('div');
+    modal.style.position = 'fixed';
+    modal.style.left = '50%';
+    modal.style.top = '50%';
+    modal.style.transform = 'translate(-50%,-50%)';
+    modal.style.background = 'linear-gradient(180deg, rgba(255,77,166,0.12), rgba(255,0,64,0.06))';
+    modal.style.padding = '18px 22px';
+    modal.style.borderRadius = '12px';
+    modal.style.zIndex = 999999;
+    modal.style.boxShadow = '0 16px 48px rgba(0,0,0,0.6)';
+    modal.style.backdropFilter = 'blur(10px)';
+    modal.style.border = '1px solid rgba(255,77,166,0.2)';
+    
+    modal.innerHTML = `
+      <div style="font-weight:800;font-size:1.1rem;margin-bottom:8px;color:var(--pink)">💌 Nosso Segredinho</div>
+      <div style="color:var(--silver);margin-bottom:12px;line-height:1.6">${GIRL_NAME}, você é a mulher mais incrível que eu já conheci. Cada momento ao seu lado é especial e eu sou grato por ter você na minha vida. Te amo mais do que palavras podem expressar. ❤️</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button id="closeModal" style="padding:8px 12px;border-radius:10px;border:none;background:var(--pink);color:white;font-weight:700;cursor:pointer">Fechar</button>
+        <button id="doFinal" style="padding:8px 12px;border-radius:10px;border:none;background:var(--gold);color:#111;font-weight:700;cursor:pointer">Surpresa Final</button>
+      </div>`;
+    
+    document.body.appendChild(modal);
+    
+    document.getElementById('closeModal').addEventListener('click', () => {
+      if(modal.parentNode) modal.parentNode.removeChild(modal);
+    });
+    
+    document.getElementById('doFinal').addEventListener('click', () => { 
+      if(modal.parentNode) modal.parentNode.removeChild(modal);
+      activateFinal(); 
+    });
+  }
+
+  // SURPRESA FINAL
+  function activateFinal(){
+    if(mainWrap) {
+      mainWrap.style.transition = 'opacity .45s ease'; 
+      mainWrap.style.opacity = 0;
+    }
+    
+    setTimeout(() => {
+      if(finalOverlay) {
+        finalOverlay.style.display = 'flex';
+        const finalSub = document.getElementById('finalSub');
+        if(finalSub) finalSub.textContent = `Feliz Aniversário, ${GIRL_NAME} 💖`;
+      }
+    }, 420);
+
+    if(bgMusic){
+      try{ 
+        bgMusic.currentTime = 0; 
+        bgMusic.volume = 0.85; 
+        bgMusic.play(); 
+      } catch(e){}
+    }
+
+    startPetalRain(220, 14000);
+    startFireworks(200, 10000);
+    startLoveMessages(20);
+
+    if(finalOverlay) {
+      finalOverlay.addEventListener('click', () => {
+        finalOverlay.style.display = 'none';
+        if(mainWrap) mainWrap.style.opacity = 1;
+        if(bgMusic) bgMusic.volume = 0.55;
+      }, { once: true });
+    }
+  }
+
+  // DOWNLOAD DA CARTA
+  if(downloadBtn){
+    downloadBtn.addEventListener('click', () => {
+      const html = `
+        <html><head><meta charset="utf-8"><title>Carta de Amor para ${GIRL_NAME}</title>
+        <style>
+          body { font-family:Arial,Helvetica,sans-serif; padding:40px; line-height:1.6; background:#f9f0ff; color:#333; max-width:800px; margin:0 auto; }
+          h1 { color:#ff4da6; text-align:center; }
+          .letter-content { margin-top:30px; text-align:justify; font-size:18px; }
+          .signature { margin-top:40px; text-align:right; font-style:italic; }
+          .heart { color:#ff4da6; font-size:1.2em; }
+          .date { text-align:right; margin-bottom:20px; }
+        </style></head>
+        <body>
+          <div class="date">${new Date().toLocaleDateString('pt-BR')}</div>
+          <h1>Para ${GIRL_NAME}, o amor da minha vida</h1>
+          <div class="letter-content">
+            <p>Meu amor,</p>
+            <p>Escrevo esta carta no seu aniversário para te dizer o quanto você é especial para mim. Cada momento ao seu lado tem sido incrível e sou grato por ter você na minha vida.</p>
+            <p>Você é a pessoa mais especial que eu já conheci, com seu jeito único de ser, sua inteligência e sua bondade.</p>
+            <p>Eu amo tudo em você: seu sorriso que ilumina meus dias, sua voz que acalma meu coração, seu abraço que me faz sentir em casa. Você é minha melhor amiga, minha companheira, meu tudo.</p>
+            <p>No seu aniversário, quero que saiba que meu maior presente é ter você na minha vida. Você me faz uma pessoa melhor todos os dias.</p>
+            <p>Que este novo ano de vida traga ainda mais felicidade, conquistas e realizações para você. E saiba que estarei ao seu lado para comemorar cada uma delas.</p>
+            <p>Te amo mais do que palavras podem expressar. Você é meu sonho realizado, minha felicidade, meu amor eterno.</p>
+            <p>Feliz aniversário, minha princesa! Que venham muitos e muitos anos pela frente, sempre juntos.</p>
+          </div>
+          <div class="signature">
+            <p>Com todo meu amor,</p>
+            <p><strong>Seu namorado <span class="heart">❤️</span></strong></p>
+          </div>
+        </body></html>`;
+      
+      const w = window.open('', '_blank');
+      if(!w) return alert("Permita popups para visualizar a carta de amor.");
+      w.document.write(html);
+      w.document.close();
+      setTimeout(() => w.print(), 600);
+    });
+  }
+
+  // BOTÃO DE TEMA
+  if(themeToggleBtn) themeToggleBtn.addEventListener('click', toggleTheme);
+
+  // EFEITOS DE HOVER NAS IMAGENS
+  document.querySelectorAll('.frame img').forEach(img => {
+    img.addEventListener('mouseenter', () => img.style.boxShadow = '0 30px 80px rgba(255,77,166,0.18)');
+    img.addEventListener('mouseleave', () => img.style.boxShadow = '');
+  });
+
+  console.log("Página de aniversário carregada com sucesso! 💖");
+});
+</script>
+</body>
+</html>
